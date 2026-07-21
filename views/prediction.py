@@ -1,0 +1,162 @@
+import streamlit as st
+
+from views.components.prediction.input_form import show_input_form
+from views.components.prediction.predictor import predict_credit_risk
+from views.components.prediction.result_card import show_result
+
+from views.components.ai.ai_explainer import generate_ai_analysis
+from views.components.ai.ai_chat import generate_chat_response
+
+from views.components.ai.chat_history import (
+    initialize_chat,
+    add_message,
+    get_chat_history,
+    clear_chat_history,
+)
+
+
+def show_prediction():
+
+    st.title("🔮 Credit Risk Prediction")
+
+    st.caption(
+        "Predict customer loan default probability using the trained FinGuard AI model."
+    )
+
+    # Initialize chat history
+    initialize_chat()
+
+    st.divider()
+
+    left_col, right_col = st.columns([1, 1])
+
+    # ==========================================================
+    # Customer Information
+    # ==========================================================
+
+    with left_col:
+
+        st.subheader("📝 Customer Information")
+
+        customer_data = show_input_form()
+
+    # ==========================================================
+    # Prediction Result
+    # ==========================================================
+
+    with right_col:
+
+        st.subheader("📊 Prediction Result")
+
+        if customer_data is not None:
+
+            with st.spinner("Analyzing customer profile..."):
+
+                prediction, probability = predict_credit_risk(
+                    customer_data
+                )
+
+            prediction_result = show_result(
+                prediction,
+                probability
+            )
+
+    # ==========================================================
+    # AI Credit Assessment
+    # ==========================================================
+
+    if customer_data is not None:
+
+        st.divider()
+
+        st.subheader("🤖 AI Credit Risk Analyst")
+
+        with st.spinner(
+            "Generating professional credit assessment..."
+        ):
+
+            ai_report = generate_ai_analysis(
+                customer_data,
+                prediction_result
+            )
+
+        st.markdown(ai_report)
+
+        # ======================================================
+        # AI Chat Assistant
+        # ======================================================
+
+        st.divider()
+
+        st.subheader("💬 Ask FinGuard AI")
+
+        st.caption(
+            "Ask questions about the customer's prediction, "
+            "risk factors, lending recommendation, or ways "
+            "to improve the credit profile."
+        )
+
+        # -----------------------------------------------
+        # Display previous conversation
+        # -----------------------------------------------
+
+        chat_history = get_chat_history()
+
+        for message in chat_history:
+
+            with st.chat_message(message["role"]):
+
+                st.markdown(message["content"])
+
+        # -----------------------------------------------
+        # User Input
+        # -----------------------------------------------
+
+        user_question = st.chat_input(
+            "Ask anything about this prediction..."
+        )
+
+        if user_question:
+
+            # Save user question
+            add_message(
+                "user",
+                user_question
+            )
+
+            with st.chat_message("user"):
+
+                st.markdown(user_question)
+
+            # Generate AI response
+
+            with st.spinner("FinGuard AI is thinking..."):
+
+                response = generate_chat_response(
+                    customer_data,
+                    prediction_result,
+                    get_chat_history(),
+                    user_question,
+                )
+
+            # Save AI response
+
+            add_message(
+                "assistant",
+                response
+            )
+
+            with st.chat_message("assistant"):
+
+                st.markdown(response)
+
+        st.divider()
+
+        if st.button(
+            "🗑 Clear Conversation",
+            use_container_width=True
+        ):
+
+            clear_chat_history()
+
+            st.rerun()
