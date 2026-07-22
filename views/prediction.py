@@ -25,7 +25,20 @@ def show_prediction():
 
     # Initialize chat history
     initialize_chat()
-
+    
+    # ----------------------------------------
+    # Initialize Prediction Session State
+    # ----------------------------------------
+    
+    if "customer_data" not in st.session_state:
+        st.session_state.customer_data = None
+    
+    if "prediction_result" not in st.session_state:
+        st.session_state.prediction_result = None
+    
+    if "ai_report" not in st.session_state:
+        st.session_state.ai_report = None
+    
     st.divider()
 
     left_col, right_col = st.columns([1, 1])
