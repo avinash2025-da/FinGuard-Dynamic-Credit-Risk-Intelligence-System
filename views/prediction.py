@@ -64,17 +64,17 @@ def show_prediction():
 
         st.subheader("📊 Prediction Result")
 
-        if customer_data is not None:
+        if st.session_state.customer_data is not None:
 
             with st.spinner("Analyzing customer profile..."):
 
                 prediction, probability = predict_credit_risk(
-                    customer_data
+                st.session_state.customer_data
                 )
 
-            prediction_result = show_result(
-                prediction,
-                probability
+            st.session_state.prediction_result = show_result(
+            prediction,
+            probability
             )
 
     # ==========================================================
