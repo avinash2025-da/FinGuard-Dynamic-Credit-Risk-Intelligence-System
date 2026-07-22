@@ -55,6 +55,9 @@ def show_prediction():
 
         if customer_data is not None:
             st.session_state.customer_data = customer_data
+            st.session_state.prediction_result = None
+            st.session_state.ai_report = None
+            clear_chat_history()
 
     # ==========================================================
     # Prediction Result
