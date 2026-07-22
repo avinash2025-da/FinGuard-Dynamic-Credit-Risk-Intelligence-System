@@ -3,6 +3,14 @@ import streamlit as st
 from views.components.prediction.input_form import show_input_form
 from views.components.prediction.predictor import predict_credit_risk
 from views.components.prediction.result_card import show_result
+from views.components.prediction.explainability import show_explainability
+
+from views.components.prediction.history import (
+    initialize_prediction_history,
+    add_prediction,
+    show_prediction_history,
+)
+from views.components.prediction.pdf_report import generate_pdf
 
 from views.components.ai.ai_explainer import generate_ai_analysis
 from views.components.ai.ai_chat import generate_chat_response
@@ -25,6 +33,7 @@ def show_prediction():
 
     # Initialize chat history
     initialize_chat()
+    initialize_prediction_history()
     
     # ----------------------------------------
     # Initialize Prediction Session State
@@ -39,6 +48,9 @@ def show_prediction():
     if "ai_report" not in st.session_state:
         st.session_state.ai_report = None
     
+    if "new_prediction" not in st.session_state:
+        st.session_state.new_prediction = False
+    
     st.divider()
 
     left_col, right_col = st.columns([1, 1])
@@ -52,11 +64,16 @@ def show_prediction():
         customer_data = show_input_form()
 
         if customer_data is not None:
+
             st.session_state.customer_data = customer_data
+
             st.session_state.prediction_result = None
+
             st.session_state.ai_report = None
+
             clear_chat_history()
 
+            st.session_state.new_prediction = True
     # ==========================================================
     # Prediction Result
     # ==========================================================
@@ -68,13 +85,23 @@ def show_prediction():
             with st.spinner("Analyzing customer profile..."):
 
                 prediction, probability = predict_credit_risk(
-                st.session_state.customer_data
+                    st.session_state.customer_data
                 )
 
             st.session_state.prediction_result = show_result(
-            prediction,
-            probability
+                prediction,
+                probability
             )
+            if st.session_state.get("new_prediction", False):
+                add_prediction(
+                    st.session_state.customer_data,
+                    st.session_state.prediction_result,
+                    )
+                st.session_state.new_prediction = False
+            show_explainability(
+                st.session_state.customer_data,
+                st.session_state.prediction_result
+                )
 
     # ==========================================================
     # AI Credit Assessment
@@ -96,6 +123,19 @@ def show_prediction():
                 )
         
         st.markdown(st.session_state.ai_report)
+        pdf = generate_pdf(
+            st.session_state.customer_data,
+            st.session_state.prediction_result,
+            st.session_state.ai_report,
+        )
+
+        st.download_button(
+            label="📄 Download Credit Assessment Report",
+            data=pdf,
+            file_name="FinGuard_Credit_Risk_Report.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+        )
 
         # ======================================================
         # AI Chat Assistant
@@ -148,11 +188,11 @@ def show_prediction():
             with st.spinner("FinGuard AI is thinking..."):
 
                 response = generate_chat_response(
-                st.session_state.customer_data,
-                st.session_state.prediction_result,
-                get_chat_history(),
-                user_question,
-            )
+                    st.session_state.customer_data,
+                    st.session_state.prediction_result,
+                    get_chat_history(),
+                    user_question,
+                )
 
             # Save AI response
 
@@ -175,3 +215,5 @@ def show_prediction():
             clear_chat_history()
 
             st.rerun()
+            
+        show_prediction_history()
