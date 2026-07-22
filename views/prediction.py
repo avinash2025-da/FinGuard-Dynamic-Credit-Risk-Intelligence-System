@@ -87,18 +87,16 @@ def show_prediction():
 
         st.subheader("🤖 AI Credit Risk Analyst")
 
-        with st.spinner(
-            "Generating professional credit assessment..."
-        ):
+        if st.session_state.ai_report is None:
 
-            if st.session_state.ai_report is None:
-
+            with st.spinner("Generating professional credit assessment..."):
+        
                 st.session_state.ai_report = generate_ai_analysis(
                     st.session_state.customer_data,
                     st.session_state.prediction_result
                 )
-            
-            st.markdown(st.session_state.ai_report)
+        
+        st.markdown(st.session_state.ai_report)
 
         # ======================================================
         # AI Chat Assistant
@@ -151,11 +149,11 @@ def show_prediction():
             with st.spinner("FinGuard AI is thinking..."):
 
                 response = generate_chat_response(
-                    customer_data,
-                    prediction_result,
-                    get_chat_history(),
-                    user_question,
-                )
+                st.session_state.customer_data,
+                st.session_state.prediction_result,
+                get_chat_history(),
+                user_question,
+            )
 
             # Save AI response
 
