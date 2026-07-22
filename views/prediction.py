@@ -49,8 +49,6 @@ def show_prediction():
 
     with left_col:
 
-        st.subheader("📝 Customer Information")
-
         customer_data = show_input_form()
 
         if customer_data is not None:
@@ -64,8 +62,6 @@ def show_prediction():
     # ==========================================================
 
     with right_col:
-
-        st.subheader("📊 Prediction Result")
 
         if st.session_state.customer_data is not None:
 
