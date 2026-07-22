@@ -53,6 +53,9 @@ def show_prediction():
 
         customer_data = show_input_form()
 
+        if customer_data is not None:
+            st.session_state.customer_data = customer_data
+
     # ==========================================================
     # Prediction Result
     # ==========================================================
