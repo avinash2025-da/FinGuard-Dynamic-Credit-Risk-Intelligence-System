@@ -81,7 +81,7 @@ def show_prediction():
     # AI Credit Assessment
     # ==========================================================
 
-    if customer_data is not None:
+    if st.session_state.prediction_result is not None:
 
         st.divider()
 
@@ -91,12 +91,14 @@ def show_prediction():
             "Generating professional credit assessment..."
         ):
 
-            ai_report = generate_ai_analysis(
-                customer_data,
-                prediction_result
-            )
+            if st.session_state.ai_report is None:
 
-        st.markdown(ai_report)
+                st.session_state.ai_report = generate_ai_analysis(
+                    st.session_state.customer_data,
+                    st.session_state.prediction_result
+                )
+            
+            st.markdown(st.session_state.ai_report)
 
         # ======================================================
         # AI Chat Assistant
