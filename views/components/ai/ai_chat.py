@@ -101,3 +101,7 @@ GUIDELINES
 
 10. Format the response using Markdown with headings and bullet points where helpful.
 """
+    # Generate AI response
+    response = llm_client.generate_response(prompt)
+
+    return response
